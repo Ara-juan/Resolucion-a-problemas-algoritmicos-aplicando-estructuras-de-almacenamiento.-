@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolución a Problemas Algoritmicos </title>
+
+    <!--Soy el estudiante Juan sebastian aragón paez, de lficha 3235876, en esta ocasión por facilidad tomare la opción de escribir las etiquetas de css y javascript dentro del mismo documento html, ya que planeo entregar un documento html por ejercicio-->
+    <!--Esta notas las utilizare para explicar el paso a paso de cómo hice el código-->
+
+    <style>
+         /*Primero iniciaremos por crear los visual del programa, ya que se hara en forma de calculadora para mejorar su presentación*/
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .contenedor-principal {
+            background-color: white;
+            width: 400px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 22px;
+        }
+
+        .campo {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box; /* Para que el padding no afecte el ancho */
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #ffa600; /*Me gusta el naranja */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            display: none; /*Lo ocultamos por defecto para que no se vea  */
+        }
+        
+        .oculto {
+            display: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="contenedor-principal">
+
+        <h1>Calculadora de Figuras:Triangulo,Rectangulo,Cuadrado y Circulo</h1>
+        
+        <div class="campo">
+
+            <label>Seleccione Figura:</label>
+
+            <select id="select-figura" onchange="cambiarFormulario()">
+
+                <option value="">-- Seleccionar --</option>
+                <option value="cuadrado">Cuadrado</option>
+                <option value="rectangulo">Rectángulo</option>
+                <option value="triangulo">Triángulo</option>
+                <option value="circulo">Círculo</option>
+
+            </select>
+
+        </div>
+
+        <div class="campo">
+
+            <label>Qué desea calcular:</label>
+            <select id="tipo-calculo" onchange="cambiarFormulario()">
+                <option value="area">Área</option>
+                <option value="perimetro">Perímetro</option>
+            </select>
+
+        </div>
+
+        <div id="inputs-container">
+
+            <div id="input-base" class="campo oculto">
+                <label>Base (b):</label>
+                <input type="number" id="valor-base" placeholder="Ingrese base">
+            </div>
+
+            <div id="input-altura" class="campo oculto">
+                <label>Altura (h):</label>
+                <input type="number" id="valor-altura" placeholder="Ingrese altura">
+            </div>
+
+            <div id="input-lado" class="campo oculto">
+                <label>Lado (L):</label>
+                <input type="number" id="valor-lado" placeholder="Ingrese lado">
+            </div>
+
+            <div id="input-radio" class="campo oculto">
+                <label>Radio (r):</label>
+                <input type="number" id="valor-radio" placeholder="Ingrese radio">
+            </div>
+            
+            <div id="input-lado2" class="campo oculto">
+                <label>Lado 2:</label>
+                <input type="number" id="valor-lado2">
+            </div>
+
+            <div id="input-lado3" class="campo oculto">
+                <label>Lado 3:</label>
+                <input type="number" id="valor-lado3">
+            </div>
+
+        </div>
+
+        <button onclick="calcular()">Calcular</button>
+        <button onclick="limpiar()" style="background-color: #6c757d;">Limpiar</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        //Ahora si, ya que hicimos los botones y cuadricula como un formulario, iniciaremos con el código javascript para poder aplciar las funciones de calculadora
+        // Función para mostrar/ocultar inputs según lo que elija el usuario
+        function cambiarFormulario() {
+            var figura = document.getElementById('select-figura').value;
+            var tipo = document.getElementById('tipo-calculo').value;
+
+            // Ocultamos todos primero para que no se vea todo un desorden 
+
+            document.getElementById('input-base').style.display = 'none';
+            document.getElementById('input-altura').style.display = 'none';
+            document.getElementById('input-lado').style.display = 'none';
+            document.getElementById('input-radio').style.display = 'none';
+            document.getElementById('input-lado2').style.display = 'none';
+            document.getElementById('input-lado3').style.display = 'none';
+            
+            document.getElementById('resultado').style.display = 'none';
+            //ahora si, vamos con lo más explicado en las clases, los condicionales if, else y elseif
+            if (figura === 'cuadrado') {
+                document.getElementById('input-lado').style.display = 'block';
+            } 
+            else if (figura === 'rectangulo') {
+                document.getElementById('input-base').style.display = 'block';
+                document.getElementById('input-altura').style.display = 'block';
+            }
+            else if (figura === 'circulo') {
+                document.getElementById('input-radio').style.display = 'block';
+            }
+            else if (figura === 'triangulo') {
+                if (tipo === 'area') {
+                    document.getElementById('input-base').style.display = 'block';
+                    document.getElementById('input-altura').style.display = 'block';
+                } else {
+                    // Para perimetro triangulo necesitamos los 3 lados
+                    // Reutilizo el input de lado como lado 1
+                    document.getElementById('input-lado').style.display = 'block'; 
+                    document.querySelector('#input-lado label').innerText = "Lado 1:";
+                    document.getElementById('input-lado2').style.display = 'block';
+                    document.getElementById('input-lado3').style.display = 'block';
+                }
+            }
+        }
+
+        function calcular() {
+            var figura = document.getElementById('select-figura').value;
+            var tipo = document.getElementById('tipo-calculo').value;
+            var total = 0;
+            var error = false;
+
+            // Variables para hacer procedimientos correspondientes
+            var base = parseFloat(document.getElementById('valor-base').value);
+            var altura = parseFloat(document.getElementById('valor-altura').value);
+            var lado = parseFloat(document.getElementById('valor-lado').value);
+            var radio = parseFloat(document.getElementById('valor-radio').value);
+
+            if (figura === 'cuadrado') {
+                if (tipo === 'area') {
+                    total = lado * lado;
+                } else {
+                    total = lado * 4;
+                }
+            }
+            else if (figura === 'rectangulo') {
+                if (tipo === 'area') {
+                    total = base * altura;
+                } else {
+                    total = 2 * (base + altura);
+                }
+            }
+            else if (figura === 'circulo') {
+                if (tipo === 'area') {
+                    total = 3.1416 * (radio * radio); // Escribiremos directamente el número pi, por sus infinitos decimales, así que pondremos 3.1416
+                } else {
+                    total = 2 * 3.1416 * radio;
+                }
+            }
+            else if (figura === 'triangulo') {
+                if (tipo === 'area') {
+                    total = (base * altura) / 2;
+                } else {
+                    var l1 = parseFloat(document.getElementById('valor-lado').value);
+                    var l2 = parseFloat(document.getElementById('valor-lado2').value);
+                    var l3 = parseFloat(document.getElementById('valor-lado3').value);
+                    total = l1 + l2 + l3;
+                }
+            } else {
+                alert("Por favor seleccione una figura");
+                return;
+            }
+
+            // Validar que no sea NaN (Not a Number)
+            if (isNaN(total)) {
+                document.getElementById('resultado').style.display = 'block';
+                document.getElementById('resultado').style.color = 'red';
+                document.getElementById('resultado').innerText = "Por favor ingrese valores válidos";
+            } else {
+                document.getElementById('resultado').style.display = 'block';
+                document.getElementById('resultado').style.color = 'black';
+                document.getElementById('resultado').innerText = "El resultado es: " + total.toFixed(2);
+            }
+        }
+            //esto ultimo la verdad es más por comodidad, para que el usuario no tenga que eliminar los datos manualmente
+        function limpiar() {
+            // Limpia los inputs
+            var inputs = document.getElementsByTagName('input');
+            for (var i = 0; i < inputs.length; i++) {
+                inputs[i].value = "";
+            }
+            document.getElementById('resultado').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

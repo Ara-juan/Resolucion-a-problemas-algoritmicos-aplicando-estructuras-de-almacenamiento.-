@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio de edades-segundo punto</title>
+
+    <style>
+        
+        body {
+            font-family: sans-serif;
+            background-color: #e0e0e0; 
+            padding: 20px;
+        }
+
+        .contenedor {
+            background-color: white;
+            width: 400px;
+            margin: 0 auto;/* Truco para centrar el cuadro horizontalmente */
+            padding: 20px;
+            border: 1px solid #999;
+            border-radius: 10px; /* En mi caso quiero que los bordes sean redondos, por eso utilizo border-radius*/
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 20px;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #2b6cb0;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #1a4e85;
+        }
+
+        #lista-edades {
+            margin-top: 15px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        #resultados {
+            background-color: #dff0d8;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid #d6e9c6;
+            display: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="contenedor">
+        <h1>Procesamiento de Edades</h1>
+        
+        <p>Por favor ingrese 10 edades para calcular las estadísticas.</p>
+        
+        <label for="input-edad">Ingrese edad (1-120):</label>
+        
+        <input type="text" id="input-edad" placeholder="Ej: 18"> 
+        
+        <button onclick="agregarEdad()">Agregar a la lista</button>
+
+        <p id="contador">Edades ingresadas: 0 de 10</p>
+
+        <div id="lista-visual">
+            <strong>Valores ingresados: </strong> <span id="valores"></span>
+        </div>
+
+        <div id="resultados"></div>
+    </div>
+
+    <script>
+        // Primero declaramos una variable para el listado de edades
+        //usamos Array para guardar los datos en cada entrada nueva que generemos
+        var listaEdades = [];
+
+        // Esta funcion la hacemos en forma de condiconal, para que cuando hagamos click, se active 
+        function agregarEdad() {
+            var campo = document.getElementById('input-edad');
+            // Intentamos convertir lo que sea que escribió el usuario a un número, para verificar que si sea un número
+            var edad = parseInt(campo.value); 
+
+            // 1. validamos que el número ingresado sea válido
+            if (isNaN(edad)) {
+                alert("Ojo: Por favor escriba un número válido (no letras o símbolos).");
+                return; 
+            }
+
+            if (edad < 1 || edad > 120) {
+                alert("La edad debe ser realista (entre 1 y 120 años).");
+                return;
+            }
+
+            // Ahora que se supone que paso la validación, lo almacenamos-guardamos en la variable
+            if (listaEdades.length < 10) {
+                listaEdades.push(edad);
+                
+                // hacemos una actualización visual para que el usuario mire los números ingresados hasta el momento
+                document.getElementById('valores').innerText = listaEdades.join(", ");
+                document.getElementById('contador').innerText = "Edades ingresadas: " + listaEdades.length + " de 10";
+                
+                // limpiamos el campo para la siguiente entrada
+                campo.value = "";
+                campo.focus();
+
+                // para que podamos saber si ya cumplio las 10 entradas, usamos otro if de condiconal para capturar dicha información
+                if (listaEdades.length === 10) {
+                    calcularEstadisticas();
+                    var elBoton = document.querySelector("button");
+                    elBoton.disabled = true;
+                    elBoton.innerText = "Cálculo Finalizado";
+                    elBoton.style.backgroundColor = "#999";
+                }
+            }
+        }
+
+        // Esta funcion sera la que calculara los resultados, y desde aqui declaramos las variables que necesitaremos para dichos calculos
+        function calcularEstadisticas() {
+            var suma = 0;
+            var menores = 0;
+            var mayores = 0;
+            var adultosMayores = 0;
+            var edadMinima = listaEdades[0];
+            var edadMaxima = listaEdades[0];
+
+            // usamos un buble for para procesar cada edad
+            for (var i = 0; i < listaEdades.length; i++) {
+                var actual = listaEdades[i];
+                
+                suma = suma + actual;
+
+                if (actual < 18) {
+                    menores++;
+                } else {
+                    mayores++;
+                }
+
+                if (actual >= 60) {
+                    adultosMayores++;
+                }
+
+                if (actual < edadMinima) {
+                    edadMinima = actual;
+                }
+                if (actual > edadMaxima) {
+                    edadMaxima = actual;
+                }
+            }
+
+            var promedio = suma / listaEdades.length;
+
+            // y ya por ultimo mostramos los resultados en el div
+            var divRes = document.getElementById('resultados');
+            divRes.style.display = "block";
+            
+            divRes.innerHTML = "<h3> Resultados Finales:</h3>" +
+                               "<p>Total Menores de edad: <strong>" + menores + "</strong></p>" +
+                               "<p>Total Mayores de edad: <strong>" + mayores + "</strong></p>" +
+                               "<p>Adultos Mayores (60+): <strong>" + adultosMayores + "</strong></p>" +
+                               "<hr>" +
+                               "<p>Edad más baja registrada: " + edadMinima + "</p>" +
+                               "<p>Edad más alta registrada: " + edadMaxima + "</p>" +
+                               "<p style='font-size:1.2em'><strong>Promedio: " + promedio.toFixed(2) + " años</strong></p>";
+        }
+    </script>
+
+</body>
+</html>

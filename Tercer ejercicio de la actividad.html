@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tercer Ejercicio: Unión de vectores ordenados</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #e9eef2;
+        padding: 20px;
+    }
+    .container {
+        background: white;
+        padding: 25px;
+        max-width: 550px;
+        margin: auto;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h3 {
+        color: #333;
+        border-bottom: 2px solid #ccc;
+        padding-bottom: 5px;
+    }
+    input {
+        width: 60px;
+        padding: 8px;
+        margin: 5px 5px 15px 5px;
+        border: 1px solid #aaa;
+        border-radius: 4px;
+        text-align: center;
+    }
+    button {
+        padding: 10px 20px;
+        margin-top: 10px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    button:hover {
+        background-color: #0056b3;
+    }
+    #resultado {
+        margin-top: 20px;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border: 1px dashed #ced4da;
+        font-weight: bold;
+        color: #000;
+        min-height: 40px;
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Fusión Manual de Dos Arrays</h2>
+
+    <p>Objetivo del tercer ejercicio: Unir dos arrays de 5 números ya ordenados en uno solo, manteniendo el orden.</p>
+
+<!--Para poder identificar cada vector, se les agregara un id, de esta forma podremos llamarlo incluso solo por el id-->
+   
+<h3>Vector 1 (A):</h3>
+    <div id="vec1-inputs">
+        <input type="number" id="v1_0"><input type="number" id="v1_1"><input type="number" id="v1_2"><input type="number" id="v1_3"><input type="number" id="v1_4">
+    </div>
+
+    <h3>Vector 2 (B):</h3>
+    <div id="vec2-inputs">
+        <input type="number" id="v2_0"><input type="number" id="v2_1"><input type="number" id="v2_2"><input type="number" id="v2_3"><input type="number" id="v2_4">
+    </div>
+
+    <button onclick="iniciarProceso()">Fusionar Vectores (Lógica Manual)</button>
+
+    <div id="resultado">Esperando datos...</div>
+</div>
+
+<script>
+    // Ahora hacemos una función para validar los vectores
+
+    function leerYValidarVector(prefix) {
+        let vector = [];
+        for (let i = 0; i < 5; i++) {
+            let valor = Number(document.getElementById(prefix + "_" + i).value);
+            // Comprobación de NaN
+            if (isNaN(valor) || document.getElementById(prefix + "_" + i).value === "") {
+                throw new Error("Error: Debe llenar todos los campos con números.");
+            }
+            vector.push(valor);
+        }
+
+        //hacemos un bucle tipo for para validar los vectores en orden ascendente
+        for (let i = 1; i < vector.length; i++) {
+            if (vector[i] < vector[i - 1]) {
+                throw new Error("Error: Los números del Vector deben estar en orden ascendente.");
+            }
+        }
+        return vector;
+    }
+
+    // El siguiente paso es crear una función para fusionar los vectores
+    function fusionarManualmente(v1, v2) {
+        let vFusion = []; // Vector resultado de 10 elementos
+        let i = 0; // Índice para Vector 1
+        let j = 0; // Índice para Vector 2
+        
+        // Creamos un bucle tipo while: mientras haya elementos en ambos vectores
+        while (i < v1.length && j < v2.length) {
+            // Comparamos los elementos que apuntan los índices
+            if (v1[i] <= v2[j]) {
+                vFusion.push(v1[i]);
+                i++; // Avanzamos solo en el Vector 1
+            } else {
+                vFusion.push(v2[j]);
+                j++; // Avanzamos solo en el Vector 2
+            }
+        }
+
+        // Después del bucle, uno de los vectores se quedó sin elementos.
+        // Agregamos el resto de elementos del Vector 1 (si queda alguno)
+        while (i < v1.length) {
+            vFusion.push(v1[i]);
+            i++;
+        }
+
+        // Agregamos el resto de elementos del Vector 2 (si queda alguno)
+        while (j < v2.length) {
+            vFusion.push(v2[j]);
+            j++;
+        }
+        
+        return vFusion;
+    }
+
+
+    //Ahora haremos la fusión controlada
+    function iniciarProceso() {
+        let vA, vB;
+        const resDiv = document.getElementById("resultado");
+        resDiv.style.color = 'black';
+
+        try {
+            // 1. Lectura y validación (usando la función)
+            vA = leerYValidarVector("v1");
+            vB = leerYValidarVector("v2");
+            
+            // 2. Fusión usando la lógica manual
+            let vFinal = fusionarManualmente(vA, vB);
+
+            // 3. Mostrar resultado
+            resDiv.innerHTML = "Vector 1: [" + vA.join(", ") + "]<br>";
+            resDiv.innerHTML += "Vector 2: [" + vB.join(", ") + "]<br>";
+            resDiv.innerHTML += "<strong>Vector Final Ordenado:</strong> " + vFinal.join(" | ");
+
+        } catch (error) {
+            // Manejo de errores por si algo
+            resDiv.style.color = 'red';
+            resDiv.textContent = error.message;
+        }
+    }
+</script>
+</body>
+</html>

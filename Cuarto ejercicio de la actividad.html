@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ranking musical: Ejercicio 4 </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        
+        /* Este es el css que tiene el mayor nivel de complejidad entre los demás, puesto que incluso use flexbox, la verdad en este ejercicio entero me toco buscar mucho material fuera del sena y fue el que más me demore en hacer*/
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f5;
+            padding: 20px;
+        }
+        .contenedor-principal {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #333;
+        }
+        
+        /* Ahora creo los estilos de paneles y botones de menú*/
+        .menu-botones {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .menu-botones button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-primario {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-secundario {
+            background-color: #e9ecef;
+            color: #333;
+        }
+
+        /* creo el diseño de formulario con flez para dos columnas */
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+        .form-col {
+            flex: 1; /* Ocupa el espacio disponible */
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* Panel de canciones */
+        .panel-canciones {
+            border: 1px dashed #999;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 6px;
+            background-color: #f8f8f8;
+        }
+
+        .resultado-status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: none;
+        }
+        .status-ok { background-color: #d4edda; color: #155724; }
+        .status-error { background-color: #f8d7da; color: #721c24; }
+        
+        .caja-lista, .caja-resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+        .caja-resultado p { margin: 5px 0; }
+        .caja-resultado strong { color: #007bff; }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-principal">
+        <h1>Registro de Preferencias Musicales - SENA</h1>
+        <p>Vector con capacidad para 6 registros. Puedes consultar por índice (0-5).</p>
+
+        <div class="menu-botones">
+            <button id="btnAbrirRegistro" class="btn-primario">1. Agregar Persona</button>
+            <button id="btnAbrirConsulta" class="btn-secundario">2. Mostrar Información (por índice)</button>
+            <span id="contador-personas" style="align-self: center; font-weight: bold;">0 / 6</span>
+        </div>
+
+        <section id="panelRegistro" style="display: none;">
+            <h2>Datos Personales</h2>
+            <form id="formRegistro">
+                <!--Este código sera para crear los botones y la estructura del formulario-->
+                <div class="form-row">
+                    <div class="form-col"><label>Nombre</label><input type="text" id="inputNombre" required></div>
+                    <div class="form-col"><label>Cédula</label><input type="number" id="inputCedula" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col"><label>Fecha de Nacimiento</label><input type="date" id="inputFechaNac" required></div>
+                    <div class="form-col"><label>Email</label><input type="email" id="inputEmail" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col"><label>Ciudad de Residencia</label><input type="text" id="inputCiudadRes" required></div>
+                    <div class="form-col"><label>Ciudad de Origen</label><input type="text" id="inputCiudadOrigen" required></div>
+                </div>
+                
+                <div class="panel-canciones">
+                    <h3>Canciones Favoritas (Máximo 3)</h3>
+                    <div class="form-row">
+                        <div class="form-col"><label>Artista 1</label><input type="text" id="inputArtista1"></div>
+                        <div class="form-col"><label>Título 1</label><input type="text" id="inputTitulo1"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col"><label>Artista 2</label><input type="text" id="inputArtista2"></div>
+                        <div class="form-col"><label>Título 2</label><input type="text" id="inputTitulo2"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-col"><label>Artista 3</label><input type="text" id="inputArtista3"></div>
+                        <div class="form-col"><label>Título 3</label><input type="text" id="inputTitulo3"></div>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top: 15px;">
+                    <div class="form-col"><button type="submit" class="btn-primario">Guardar Persona</button></div>
+                    <div class="form-col"><button type="button" class="btn-secundario" onclick="limpiarFormulario()">Limpiar</button></div>
+                </div>
+            </form>
+            
+            <div id="statusRegistro" class="resultado-status"></div>
+
+            <div class="caja-lista">
+                <h3>Registros guardados (índice: Nombre)</h3>
+                <ul id="lista-personas">
+                    </ul>
+            </div>
+        </section>
+
+
+        <section id="panelConsulta" style="display: none;">
+            <h2>Consulta por Posición</h2>
+            <label>Índice del vector (0 a 5):</label>
+            <input type="number" id="inputPosicion" min="0" max="5" placeholder="Ej: 0, 1, 2...">
+            
+            <button id="btnBuscar" class="btn-primario" style="margin-top: 10px;">Buscar en el Vector</button>
+            <button id="btnLimpiarConsulta" class="btn-secundario" style="margin-top: 10px;">Limpiar Resultado</button>
+
+            <div id="statusConsulta" class="resultado-status"></div>
+            
+            <div id="resultadoConsulta" class="caja-resultado" style="display: none;">
+                </div>
+        </section>
+    </div>
+
+    <script>
+        // Declaramos el vector y los controles del DOM
+        let vectorPersonas = []; 
+        const MAX_PERSONAS = 6; 
+
+        // Referencias del DOM 
+        const panelReg = document.getElementById('panelRegistro');
+        const panelCons = document.getElementById('panelConsulta');
+        const formReg = document.getElementById('formRegistro');
+        const statusReg = document.getElementById('statusRegistro');
+        const statusCons = document.getElementById('statusConsulta');
+        const resultadoCons = document.getElementById('resultadoConsulta');
+        const listaPersonas = document.getElementById('lista-personas');
+        const contador = document.getElementById('contador-personas');
+
+        // Funciones de COntrol de UI
+        document.getElementById('btnAbrirRegistro').addEventListener('click', () => {
+            panelReg.style.display = 'block';
+            panelCons.style.display = 'none';
+            statusCons.style.display = 'none';
+            resultadoCons.style.display = 'none';
+        });
+
+        document.getElementById('btnAbrirConsulta').addEventListener('click', () => {
+            panelCons.style.display = 'block';
+            panelReg.style.display = 'none';
+            statusReg.style.display = 'none';
+        });
+
+        // Hacemos una función para actualizar la lista lateral y el contador 
+        function actualizarListaYContador() {
+            contador.textContent = vectorPersonas.length + ' / ' + MAX_PERSONAS;
+            listaPersonas.innerHTML = ''; // Limpiamos la lista
+            
+            // Usamos un FOR
+            for (let i = 0; i < MAX_PERSONAS; i++) {
+                const li = document.createElement('li');
+                if (vectorPersonas[i]) {
+                    // Si existe el dato
+                    li.textContent = i + ': ' + vectorPersonas[i].nombre + ' (' + vectorPersonas[i].cedula + ')';
+                } else {
+                    // Si la posición está vacía
+                    li.textContent = i + ': [Vacío]';
+                    li.style.color = '#888';
+                }
+                listaPersonas.appendChild(li);
+            }
+        }
+        
+        // Ejecutamos al cargar para mostrar el 0/6 inicial y obviamente lo actualizamos
+        actualizarListaYContador();
+
+
+        // hacemos la logica para el guardado
+        formReg.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            
+            // Validamos la capacidad
+            if (vectorPersonas.length >= MAX_PERSONAS) {
+                mostrarStatus(statusReg, 'Capacidad máxima de 6 personas alcanzada.', 'error');
+                return;
+            }
+
+            // Constryo el objeto persona manualmente
+            const nuevaPersona = {
+                nombre: document.getElementById('inputNombre').value.trim(),
+                cedula: document.getElementById('inputCedula').value.trim(),
+                fechaNac: document.getElementById('inputFechaNac').value,
+                email: document.getElementById('inputEmail').value.trim(),
+                ciudadRes: document.getElementById('inputCiudadRes').value.trim(),
+                ciudadOrigen: document.getElementById('inputCiudadOrigen').value.trim(),
+                canciones: []
+            };
+
+            // VALIDACIÓN BÁSICA DE CAMPOS IMPORTANTES
+            if (nuevaPersona.nombre === "" || nuevaPersona.cedula === "") {
+                mostrarStatus(statusReg, 'Error: Nombre y Cédula son obligatorios.', 'error');
+                return;
+            }
+
+            // Procesamiento de Canciones (Usando IF/ELSE)
+            for (let i = 1; i <= 3; i++) {
+                const artista = document.getElementById('inputArtista' + i).value.trim();
+                const titulo = document.getElementById('inputTitulo' + i).value.trim();
+                
+                // Solo si el artista O el título tienen contenido
+                if (artista !== "" || titulo !== "") {
+                    nuevaPersona.canciones.push({
+                        artista: artista,
+                        titulo: titulo
+                    });
+                }
+            }
+            
+            // Buscar una posición libre para guardar (la más fácil: al final)
+            // Ya que usamos un array dinámico, solo hacemos push
+            vectorPersonas.push(nuevaPersona);
+
+            // Feedback y limpieza
+            mostrarStatus(statusReg, 'Persona guardada exitosamente en el índice ' + (vectorPersonas.length - 1) + '.', 'ok');
+            formReg.reset();
+            actualizarListaYContador();
+        });
+
+
+        // Hacemos la lógica de consulta, o sea, busqueda por índice
+
+        document.getElementById('btnBuscar').addEventListener('click', () => {
+            const inputPos = document.getElementById('inputPosicion');
+            const posicion = parseInt(inputPos.value);
+            
+            statusCons.style.display = 'none';
+            resultadoCons.style.display = 'none';
+            
+            // Validación de la entrada de la posición
+            if (isNaN(posicion) || posicion < 0 || posicion >= MAX_PERSONAS) {
+                mostrarStatus(statusCons, 'La posición debe ser un número entre 0 y 5.', 'error');
+                return;
+            }
+            
+            // Buscar en el vector
+            const personaEncontrada = vectorPersonas[posicion];
+            
+            if (!personaEncontrada) {
+                mostrarStatus(statusCons, 'No hay registro en la posición ' + posicion + '. El espacio está vacío.', 'error');
+                return;
+            }
+            
+            // Mostrar la información encontrada
+            mostrarDetalles(posicion, personaEncontrada);
+        });
+
+        // Hacemos las funcioens auxiliares (mostrar estatus y detalles) 
+
+        function mostrarStatus(elemento, mensaje, tipo) {
+            elemento.textContent = mensaje;
+            elemento.className = 'resultado-status status-' + tipo;
+            elemento.style.display = 'block';
+        }
+
+        function mostrarDetalles(indice, persona) {
+            let htmlCanciones = "<strong>Canciones:</strong>";
+            
+            if (persona.canciones.length === 0) {
+                htmlCanciones += "<p style='color:#888; margin-top: 5px;'>No registró canciones favoritas.</p>";
+            } else {
+                htmlCanciones += "<ul>";
+                // Usando FOR para renderizar las canciones
+                for (let i = 0; i < persona.canciones.length; i++) {
+                    const c = persona.canciones[i];
+                    htmlCanciones += `<li>${i+1}: Artista: ${c.artista || '(sin especificar)'}, Título: ${c.titulo || '(sin especificar)'}</li>`;
+                }
+                htmlCanciones += "</ul>";
+            }
+            
+            // Usamos concatenación para el resultado 
+            resultadoCons.innerHTML = 
+                "<h3>Información del Índice " + indice + "</h3>" +
+                "<p><strong>Nombre:</strong> " + persona.nombre + "</p>" +
+                "<p><strong>Cédula:</strong> " + persona.cedula + "</p>" +
+                "<p><strong>Fecha Nacimiento:</strong> " + persona.fechaNac + "</p>" +
+                "<p><strong>Email:</strong> " + persona.email + "</p>" +
+                "<p><strong>Ciudad Residencia:</strong> " + persona.ciudadRes + "</p>" +
+                "<p><strong>Ciudad Origen:</strong> " + persona.ciudadOrigen + "</p>" +
+                "<hr>" +
+                htmlCanciones;
+
+            resultadoCons.style.display = 'block';
+            statusCons.style.display = 'none';
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('formRegistro').reset();
+            statusReg.style.display = 'none';
+        }
+
+        document.getElementById('btnLimpiarConsulta').addEventListener('click', () => {
+            document.getElementById('inputPosicion').value = '';
+            statusCons.style.display = 'none';
+            resultadoCons.style.display = 'none';
+        });
+    //en retrospectiva es el ejercicio más largo de todos, mayormente debido a ser formulario. 
+    </script>
+</body>
+</html>
